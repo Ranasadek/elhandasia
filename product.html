@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Products Management</title>
+  <link rel="icon" type="image/png" href="img/Logo.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+      .old-price { text-decoration: line-through; color: #94a3b8; font-size: 0.85em; margin-right: 5px; }
+      .badge { font-size: 12px; font-weight: 500; }
+  </style>
+</head>
+<body>
+
+<header class="main-header">
+  <div class="logo-area">
+    <div class="hamburger">&#9776;</div>
+    <img src="img/Logo.png" alt="Logo" class="logo-img">
+    <div class="logo-info">
+      <h2>Elhandasiya</h2>
+      <p>Admin Panel</p>
+    </div>
+  </div>
+  <div class="header-body">
+    <div class="welcome">
+      <h1>Welcome back, Admin</h1>
+      <p>Manage your product inventory</p>
+    </div>
+    <div class="user-info">
+      <strong>Admin User</strong>
+      <span>admin@eshop.com</span>
+    </div>
+  </div>
+</header>
+
+<div class="page-container">
+  <aside class="sidebar">
+    <div class="close-btn">&times;</div>
+    <nav class="menu">
+      <a href="index.html" class="item"><i data-lucide="home"></i>Home</a>
+      <a href="Dashboard.html" class="item"><i data-lucide="layout-grid"></i>Dashboard</a>
+      <a href="product.html" class="item active"><i data-lucide="package"></i>Products</a>
+      <a href="categories.html" class="item"><i data-lucide="folder"></i>Categories</a>
+      <a href="order.html" class="item"><i data-lucide="shopping-cart"></i>Orders</a>
+      <a href="brands.html" class="item"><i data-lucide="award"></i>Brands</a>
+      <a href="governorates.html" class="item"><i data-lucide="truck"></i>Governorates</a>
+      <a href="Home Page Management.html" class="item"><i data-lucide="layout-template"></i>Home Page Products</a>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <headers>
+        <div class="title-section">
+            <h1>Products</h1>
+            <p>Full Inventory Management</p>
+        </div>
+        <div class="actions-section">
+            <input type="text" id="searchInput" placeholder="Search products...">
+            <a href="add product.html" class="add-btn" style="text-decoration: none; display: inline-flex; align-items: center;">
+                + Add Product
+            </a>
+        </div>
+    </headers>
+    <div class="table-containers">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>ID</th> 
+                    <th>Price</th>
+                    <th>Discount</th>
+                    <th>Category</th>
+                    <th>Brand</th>
+                    <th>Status</th>
+                    <th style="text-align: center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="productTableBody">
+                <tr><td colspan="8" style="text-align:center; padding:20px;">Loading products...</td></tr>
+            </tbody>
+        </table>
+    </div>
+  </div>
+</div>
+
+<script>
+lucide.createIcons();
+
+const tableBody = document.getElementById('productTableBody');
+const searchInput = document.getElementById('searchInput');
+const BASE_URL = 'https://el-handasia.runasp.net';
+
+let allProducts = [];
+let productStates = [];
+
+const getToken = () => localStorage.getItem('userToken') || localStorage.getItem('token');
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const token = getToken();
+  if (!token) { window.location.href = 'login.html'; return; }
+
+  await fetchProductStates();
+  fetchProducts();
+
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      const term = e.target.value.toLowerCase();
+      const filtered = allProducts.filter(p =>
+        p.name.toLowerCase().includes(term) ||
+        (p.brandName && p.brandName.toLowerCase().includes(term))
+      );
+      renderTable(filtered);
+    });
+  }
+
+  // Sidebar logic
+  document.querySelector('.hamburger').addEventListener('click', () =>
+    document.querySelector('.sidebar').classList.add('show')
+  );
+  document.querySelector('.close-btn').addEventListener('click', () =>
+    document.querySelector('.sidebar').classList.remove('show')
+  );
+});
+
+async function fetchProductStates() {
+  try {
+    const response = await fetch(`${BASE_URL}/api/admin/products/states`, {
+      headers: { 'Authorization': `Bearer ${getToken()}` }
+    });
+    if (response.ok) productStates = await response.json();
+  } catch (error) { console.error("States Error:", error); }
+}
+
+async function fetchProducts() {
+  try {
+    const response = await fetch(`${BASE_URL}/api/admin/products?pageIndex=1&pageSize=100`, {
+      headers: { 'Authorization': `Bearer ${getToken()}` }
+    });
+    const result = await response.json();
+    allProducts = result.data || result || [];
+    renderTable(allProducts);
+  } catch (error) {
+    tableBody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:red;">Connection error</td></tr>`;
+  }
+}
+
+// Helper: convert product.state (string) to numeric state ID
+function getStateIdFromProduct(product) {
+  const stateVal = product.state;
+  if (stateVal === null || stateVal === undefined) return null;
+
+  // If it's a numeric string (e.g., "1" or "2"), parse to int
+  if (!isNaN(stateVal) && stateVal !== '') {
+    const id = parseInt(stateVal, 10);
+    if (productStates.some(s => s.id === id)) return id;
+  }
+
+  // Otherwise match by name (case-insensitive)
+  const matched = productStates.find(s => s.name.toLowerCase() === String(stateVal).toLowerCase());
+  return matched ? matched.id : null;
+}
+
+function renderTable(products) {
+  const savedStates = JSON.parse(localStorage.getItem('admin_product_fixes') || "{}");
+
+  if (!products || products.length === 0) {
+    tableBody.innerHTML = `<tr><td colspan="8" style="text-align:center;">No products found</td></tr>`;
+    return;
+  }
+
+  tableBody.innerHTML = products.map(p => {
+    const hasDiscount = p.discountPrice && p.discountPrice < p.price;
+    const computedStateId = getStateIdFromProduct(p);
+    // Use saved override if exists, otherwise use computed id
+    const currentStatus = savedStates[p.id] !== undefined ? savedStates[p.id] : computedStateId;
+
+    const stateOptions = productStates.map(state =>
+      `<option value="${state.id}" ${currentStatus === state.id ? 'selected' : ''}>${state.name}</option>`
+    ).join('');
+
+    return `
+      <tr>
+        <td style="font-weight: 500;">${p.name}</td>
+        <td style="color: #6366f1; font-family: monospace; font-weight: bold;">#${p.id}</td>
+        <td><span class="${hasDiscount ? 'old-price' : ''}">$${p.price}</span></td>
+        <td style="color: #10b981; font-weight: 500;">${hasDiscount ? '$' + p.discountPrice : '-'}</td>
+        <td><span class="badge" style="background:#f1f5f9; color:#475569; padding:4px 8px; border-radius:4px;">${p.categoryName || 'General'}</span></td>
+        <td><span class="badge" style="background:#f1f5f9; color:#475569; padding:4px 8px; border-radius:4px;">${p.brandName || 'Generic'}</span></td>
+
+        <td>
+          <select onchange="updateProductState('${p.id}', this)"
+                  style="${getDynamicStyle(currentStatus)}">
+            ${stateOptions}
+          </select>
+        </td>
+
+        <td style="text-align: center;">
+          <div style="display: inline-flex; gap: 15px; align-items: center; justify-content: center;">
+            <i class="fa-regular fa-pen-to-square" onclick="editProduct('${p.id}')"
+               style="cursor: pointer; color: #000; font-size: 18px;" title="Edit"></i>
+            <i class="fa-regular fa-images" onclick="manageProductImages('${p.id}', '${p.name}')"
+               style="cursor: pointer; color: #3b82f6; font-size: 18px;" title="Gallery"></i>
+            <i class="fa-regular fa-trash-can" onclick="confirmDelete('${p.id}', '${p.name}')"
+               style="cursor: pointer; color: #ff4d4d; font-size: 18px;" title="Delete"></i>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function getDynamicStyle(id) {
+  let base = "padding: 5px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; cursor: pointer; font-weight: bold; outline: none;";
+  if (id == 1) return base + " background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7;"; // InStock
+  if (id == 2) return base + " background: #fff3e0; color: #ef6c00; border-color: #ffcc80;"; // OutOfStock (or LowStock)
+  return base + " background: white; color: #333;";
+}
+
+// Updated function: receives select element as second parameter
+async function updateProductState(productId, selectEl) {
+  const newStateId = parseInt(selectEl.value, 10);
+  try {
+    const response = await fetch(`${BASE_URL}/api/admin/products/${productId}/state`, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `Bearer ${getToken()}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ state: newStateId })
+    });
+
+    if (response.ok) {
+      // Update style immediately
+      selectEl.style = getDynamicStyle(newStateId);
+      // Optionally update localStorage override
+      const saved = JSON.parse(localStorage.getItem('admin_product_fixes') || "{}");
+      saved[productId] = newStateId;
+      localStorage.setItem('admin_product_fixes', JSON.stringify(saved));
+
+      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم التحديث بنجاح', showConfirmButton: false, timer: 1000 });
+    } else {
+      Swal.fire('خطأ', 'فشل التحديث في السيرفر', 'error');
+      fetchProducts(); // revert to server state
+    }
+  } catch (error) {
+    console.error("Update failed", error);
+    Swal.fire('خطأ', 'حدث خطأ في الاتصال', 'error');
+  }
+}
+
+    // --- وظائف الصور والحذف والتعديل ---
+    async function manageProductImages(productId, productName) {
+        Swal.fire({
+            title: `Gallery: ${productName}`,
+            width: '600px',
+            html: `
+                <div id="gallery-grid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 10px;"></div>
+                <div style="margin-top: 15px;">
+                    <input type="file" id="gallery-input" multiple accept="image/*" style="width:100%;">
+                    <button onclick="uploadImages('${productId}')" id="upload-btn" style="width:100%; margin-top:10px; background:#2563eb; color:white; border:none; padding:10px; border-radius:6px; cursor:pointer;">Upload Images</button>
+                </div>
+            `,
+            showConfirmButton: false, showCancelButton: true, cancelButtonText: 'Close',
+            didOpen: () => refreshGallery(productId)
+        });
+    }
+
+    async function refreshGallery(productId) {
+        const grid = document.getElementById('gallery-grid');
+        try {
+            const response = await fetch(`${BASE_URL}/api/admin/products/${productId}/images`, {
+                headers: { 'Authorization': `Bearer ${getToken()}` }
+            });
+            const images = await response.json();
+            grid.innerHTML = images.map(img => `
+                <div style="position: relative; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
+                    <img src="${img.imageUrl.startsWith('http') ? img.imageUrl : BASE_URL + img.imageUrl}" style="width: 100%; aspect-ratio:1/1; object-fit: cover;">
+                    <button onclick="deleteImg('${productId}', '${img.id}')" style="position: absolute; top: 0; right: 0; background: red; color: white; border: none; cursor: pointer;">&times;</button>
+                </div>
+            `).join('') || 'No gallery images';
+        } catch (e) { console.error(e); }
+    }
+
+    async function uploadImages(productId) {
+        const input = document.getElementById('gallery-input');
+        if (input.files.length === 0) return;
+        const formData = new FormData();
+        formData.append('ProductId', productId);
+        for (let file of input.files) formData.append('Images', file);
+
+        const btn = document.getElementById('upload-btn');
+        btn.disabled = true; btn.innerText = "Uploading...";
+
+        try {
+            const res = await fetch(`${BASE_URL}/api/admin/products/${productId}/images`, {
+                method: 'POST', headers: { 'Authorization': `Bearer ${getToken()}` }, body: formData
+            });
+            if (res.ok) { input.value = ""; refreshGallery(productId); }
+        } catch (e) { alert("Upload failed"); }
+        finally { btn.disabled = false; btn.innerText = "Upload Images"; }
+    }
+
+    async function deleteImg(pId, imgId) {
+        if (confirm("Delete this image?")) {
+            await fetch(`${BASE_URL}/api/admin/products/${pId}/images/${imgId}`, {
+                method: 'DELETE', headers: { 'Authorization': `Bearer ${getToken()}` }
+            });
+            refreshGallery(pId);
+        }
+    }
+
+    async function confirmDelete(id, name) {
+        const res = await Swal.fire({ title: 'Are you sure?', text: `Delete ${name}?`, icon: 'warning', showCancelButton: true });
+        if (res.isConfirmed) {
+            const response = await fetch(`${BASE_URL}/api/admin/products/${id}`, {
+                method: 'DELETE', headers: { 'Authorization': `Bearer ${getToken()}` }
+            });
+            if (response.ok) { fetchProducts(); Swal.fire('Deleted!', '', 'success'); }
+        }
+    }
+
+    function editProduct(id) { window.location.href = `edit-product.html?id=${id}`; }
+</script>
+</body>
+</html>

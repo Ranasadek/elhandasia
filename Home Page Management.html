@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home Page Management - Elhandasiya</title>
+    <link rel="icon" type="image/png" href="img/Logo.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="css/main.css">
+    <style>
+        .main-content { padding: 30px; background: #f9f9f9; min-height: 100vh; }
+        .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .btn-add { background: #ff7a00; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; transition: 0.3s; }
+        .btn-add:hover { background: #e66e00; }
+        .category-section { margin-bottom: 40px; }
+        .category-title {
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 12px 12px 0 0;
+            border-left: 5px solid #ff7a00;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .title-actions { display: flex; gap: 10px; align-items: center; }
+        .btn-refresh-mini { background: #f0f0f0; border: none; padding: 5px; border-radius: 5px; cursor: pointer; color: #666; transition: 0.3s; }
+        .btn-refresh-mini:hover { background: #ff7a00; color: white; }
+        .table-card { background: white; border-radius: 0 0 12px 12px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow-x: auto; margin-top: 1px; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { text-align: left; padding: 15px; color: #888; border-bottom: 1px solid #eee; font-size: 13px; text-transform: uppercase; }
+        td { padding: 15px; border-bottom: 1px solid #eee; font-size: 14px; vertical-align: middle; }
+        .product-img { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; border: 1px solid #eee; }
+        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .status-active { background: #e6fcf5; color: #0ca678; }
+        .status-inactive { background: #fff5f5; color: #fa5252; opacity: 0.7; }
+        .order-tag { background: #f1f3f5; padding: 2px 8px; border-radius: 4px; font-family: monospace; font-weight: bold; }
+        .loading-spinner { text-align: center; padding: 50px; color: #ff7a00; font-weight: bold; }
+        .btn-action { color: #666; border: none; background: none; cursor: pointer; transition: 0.3s; padding: 5px; }
+        .btn-action:hover { color: #ff7a00; transform: scale(1.1); }
+        .swal-input-group { margin-bottom: 15px; text-align: left; }
+        .swal-input-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; }
+        .refresh-spin { animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        .reorder-btns { display: flex; flex-direction: column; gap: 2px; }
+        .btn-reorder { border: none; background: #f8f9fa; cursor: pointer; padding: 2px; border-radius: 4px; color: #adb5bd; transition: 0.2s; }
+        .btn-reorder:hover { background: #e9ecef; color: #ff7a00; }
+        .btn-reorder:disabled { cursor: not-allowed; opacity: 0.3; }
+
+        tr.inactive-row { background-color: #fcfcfc; }
+        tr.inactive-row td { color: #aaa; }
+        tr.inactive-row .product-img { filter: grayscale(1); opacity: 0.5; }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="logo-area">
+            <div class="hamburger">&#9776;</div>
+            <img src="img/Logo.png" alt="Logo" class="logo-img">
+            <div class="logo-info">
+                <h2>Elhandasiya</h2>
+                <p>Admin Panel</p>
+            </div>
+        </div>
+        <div class="header-body">
+            <div class="welcome">
+                <h1>Welcome back, Admin</h1>
+                <p>Here's what's happening today</p>
+            </div>
+            <div class="user-info">
+                <strong>Admin User</strong>
+                <span>admin@eshop.com</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-container">
+        <aside class="sidebar">
+            <div class="close-btn">&times;</div>
+            <nav class="menu">
+                <a href="index.html" class="item"><i data-lucide="home"></i>Home</a>
+                <a href="Dashboard.html" class="item"><i data-lucide="layout-grid"></i>Dashboard</a>
+                <a href="product.html" class="item"><i data-lucide="package"></i>Products</a>
+                <a href="categories.html" class="item"><i data-lucide="folder"></i>Categories</a>
+                <a href="order.html" class="item"><i data-lucide="shopping-cart"></i>Orders</a>
+                <a href="brands.html" class="item "><i data-lucide="award"></i>Brands</a>
+                <a href="governorates.html" class="item "><i data-lucide="truck"></i>Governorates</a>
+                <a href="home-management.html" class="item active"><i data-lucide="layout-template"></i>Home Page Products</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="header-flex">
+                <div class="title-section">
+                    <h1>Home Page Products</h1>
+                    <p>Configuration of products grouped by category</p>
+                </div>
+                <button class="btn-add" onclick="addNewProductToHome()">
+                    <i data-lucide="plus"></i> Add Product to Section
+                </button>
+            </div>
+
+            <div id="sectionsContainer">
+                <div class="loading-spinner">
+                    <p>Fetching Home Page Data...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = 'https://el-handasia.runasp.net/api/admin/home-page-products';
+        const BASE_IMG_URL = 'https://el-handasia.runasp.net'; // الرابط الأساسي للصور
+        let currentData = [];
+    
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            fetchHomeData();
+            setupSidebar();
+        });
+    
+        async function fetchHomeData() {
+            const token = localStorage.getItem('userToken') || localStorage.getItem('token');
+            if (!token) { window.location.href = 'login.html'; return; }
+    
+            try {
+                const response = await fetch(API_URL, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!response.ok) throw new Error('Unauthorized');
+                const data = await response.json();
+                currentData = data.categories;
+                renderSections(data.categories);
+            } catch (error) {
+                document.getElementById('sectionsContainer').innerHTML = `<p style="text-align:center; color:red; padding:50px;">Error loading data.</p>`;
+            }
+        }
+    
+        async function refreshSpecificCategory(categoryId, event = null) {
+            const token = localStorage.getItem('userToken') || localStorage.getItem('token');
+            let btnIcon = null;
+            
+            if (event && event.currentTarget) {
+                btnIcon = event.currentTarget.querySelector('i');
+                if (btnIcon) btnIcon.classList.add('refresh-spin');
+            }
+    
+            try {
+                const response = await fetch(`${API_URL}/category/${categoryId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!response.ok) throw new Error('Failed to fetch category');
+                
+                const products = await response.json();
+                const catIndex = currentData.findIndex(c => c.categoryId === categoryId);
+                if(catIndex > -1) currentData[catIndex].products = products;
+    
+                updateSectionUI(categoryId, products);
+                
+                if (event) {
+                    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Section updated', showConfirmButton: false, timer: 1500 });
+                }
+            } catch (error) {
+                Swal.fire('Error', error.message, 'error');
+            } finally {
+                if (btnIcon) btnIcon.classList.remove('refresh-spin');
+            }
+        }
+    
+        function updateSectionUI(categoryId, products) {
+            const tbody = document.getElementById(`tbody-cat-${categoryId}`);
+            const countBadge = document.getElementById(`count-cat-${categoryId}`);
+            
+            if (tbody) {
+                countBadge.innerText = `${products.length} Products`;
+                tbody.innerHTML = products.length > 0 ? products.map((product, index) => {
+                    
+                    // معالجة رابط الصورة بشكل صحيح
+                    let fullImageUrl = 'img/Logo.png'; 
+                    if (product.imageUrl) {
+                        fullImageUrl = product.imageUrl.startsWith('http') 
+                            ? product.imageUrl 
+                            : `${BASE_IMG_URL}${product.imageUrl.startsWith('/') ? '' : '/'}${product.imageUrl}`;
+                    }
+
+                    return `
+                    <tr id="row-${product.productId}-${categoryId}" class="${!product.isActive ? 'inactive-row' : ''}">
+                        <td style="width: 40px;">
+                            <div class="reorder-btns">
+                                <button class="btn-reorder" onclick="moveProduct(${categoryId}, ${index}, -1)" ${index === 0 ? 'disabled' : ''} title="Move Up">
+                                    <i data-lucide="chevron-up" style="width:14px;"></i>
+                                </button>
+                                <button class="btn-reorder" onclick="moveProduct(${categoryId}, ${index}, 1)" ${index === products.length - 1 ? 'disabled' : ''} title="Move Down">
+                                    <i data-lucide="chevron-down" style="width:14px;"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td><img src="${fullImageUrl}" class="product-img" onerror="this.onerror=null; this.src='img/Logo.png';"></td>
+                        <td><strong>${product.productName}</strong><br><small>Prod ID: ${product.productId}</small></td>
+                        <td>${product.price} EGP</td>
+                        <td><span class="order-tag">#${product.sortOrder}</span></td>
+                        <td><span class="status-badge ${product.isActive ? 'status-active' : 'status-inactive'}">${product.isActive ? 'Active' : 'Hidden'}</span></td>
+                        <td>
+                            <div style="display: flex; gap: 5px;">
+                                <button class="btn-action" title="${product.isActive ? 'Hide from Home' : 'Show on Home'}" onclick="toggleActiveStatus(${product.productId}, ${categoryId})">
+                                    <i data-lucide="${product.isActive ? 'eye' : 'eye-off'}" style="width:18px;"></i>
+                                </button>
+                                <button class="btn-action" title="Remove" style="color:#ff4d4d" onclick="confirmRemove(${product.productId}, ${categoryId})">
+                                    <i data-lucide="trash-2" style="width:18px;"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `}).join('') : '<tr><td colspan="7" style="text-align:center">No products in this section</td></tr>';
+                
+                lucide.createIcons();
+            }
+        }
+    
+        async function toggleActiveStatus(productId, categoryId) {
+            const token = localStorage.getItem('userToken') || localStorage.getItem('token');
+            try {
+                const response = await fetch(`${API_URL}/product/${productId}/category/${categoryId}/toggle-active`, {
+                    method: 'PATCH',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+    
+                if (response.status === 204 || response.ok) {
+                    const category = currentData.find(c => c.categoryId === categoryId);
+                    const product = category.products.find(p => p.productId === productId);
+                    
+                    if (product) {
+                        product.isActive = !product.isActive;
+                        updateSectionUI(categoryId, category.products);
+                    }
+                    
+                    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Status toggled', showConfirmButton: false, timer: 1000 });
+                } else {
+                    throw new Error('Failed to toggle status');
+                }
+            } catch (error) {
+                Swal.fire('Error', error.message, 'error');
+            }
+        }
+    
+        async function moveProduct(categoryId, oldIndex, direction) {
+            const token = localStorage.getItem('userToken') || localStorage.getItem('token');
+            const category = currentData.find(c => c.categoryId === categoryId);
+            if (!category) return;
+    
+            let productIds = category.products.map(p => p.productId);
+            const newIndex = oldIndex + direction;
+            
+            const temp = productIds[oldIndex];
+            productIds[oldIndex] = productIds[newIndex];
+            productIds[newIndex] = temp;
+    
+            try {
+                const response = await fetch(`${API_URL}/reorder`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ categoryId: categoryId, productIds: productIds })
+                });
+    
+                if (response.status === 204 || response.ok) {
+                    refreshSpecificCategory(categoryId);
+                }
+            } catch (error) { Swal.fire('Error', error.message, 'error'); }
+        }
+    
+        function renderSections(categories) {
+            const container = document.getElementById('sectionsContainer');
+            if (!categories || categories.length === 0) {
+                container.innerHTML = `<p style="text-align:center; padding:50px; background:white; border-radius:12px;">No sections configured.</p>`;
+                return;
+            }
+    
+            container.innerHTML = categories.map(section => `
+                <div class="category-section" id="section-cat-${section.categoryId}">
+                    <div class="category-title">
+                        <h3>${section.categoryName} <small style="color:#888; font-size:12px;">(ID: ${section.categoryId})</small></h3>
+                        <div class="title-actions">
+                            <span id="count-cat-${section.categoryId}" class="badge" style="background:#ff7a0015; color:#ff7a00; padding:5px 12px; border-radius:8px; font-size:12px;">
+                                ${section.products.length} Products
+                            </span>
+                            <button class="btn-refresh-mini" title="Refresh this section" onclick="refreshSpecificCategory(${section.categoryId}, event)">
+                                <i data-lucide="refresh-cw" style="width:16px;"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-card">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Move</th><th>Img</th><th>Name</th><th>Price</th><th>Order</th><th>Status</th><th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-cat-${section.categoryId}"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `).join('');
+            
+            categories.forEach(cat => updateSectionUI(cat.categoryId, cat.products));
+            lucide.createIcons();
+        }
+    
+        async function addNewProductToHome() {
+            const { value: formValues } = await Swal.fire({
+                title: 'Add Product to Home Page',
+                html: `
+                    <div class="swal-input-group"><label>Product ID</label><input id="swal-prodId" type="number" class="swal2-input"></div>
+                    <div class="swal-input-group"><label>Category Section ID</label><input id="swal-catId" type="number" class="swal2-input"></div>
+                    <div class="swal-input-group"><label>Sort Order</label><input id="swal-order" type="number" class="swal2-input" value="0"></div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Add Product',
+                preConfirm: () => ({
+                    productId: parseInt(document.getElementById('swal-prodId').value),
+                    categoryId: parseInt(document.getElementById('swal-catId').value),
+                    sortOrder: parseInt(document.getElementById('swal-order').value) || 0
+                })
+            });
+    
+            if (formValues) {
+                const token = localStorage.getItem('userToken') || localStorage.getItem('token');
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formValues)
+                    });
+                    if (response.ok) {
+                        fetchHomeData(); 
+                        Swal.fire('Success', 'Product added!', 'success');
+                    }
+                } catch (error) { Swal.fire('Error', error.message, 'error'); }
+            }
+        }
+    
+        async function confirmRemove(productId, categoryId) {
+            const result = await Swal.fire({
+                title: 'Remove from Section?',
+                text: "This product will be removed from the home page showcase.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Yes, remove it!'
+            });
+    
+            if (result.isConfirmed) {
+                const token = localStorage.getItem('userToken') || localStorage.getItem('token');
+                try {
+                    const response = await fetch(`${API_URL}/product/${productId}/category/${categoryId}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (response.ok) {
+                        fetchHomeData(); 
+                        Swal.fire('Deleted!', 'Removed.', 'success');
+                    }
+                } catch (error) { Swal.fire('Error', error.message, 'error'); }
+            }
+        }
+    
+        function setupSidebar() {
+            const burger = document.querySelector('.hamburger');
+            const sidebar = document.querySelector('.sidebar');
+            const close = document.querySelector('.close-btn');
+            if(burger) burger.onclick = () => sidebar.classList.add('show');
+            if(close) close.onclick = () => sidebar.classList.remove('show');
+        }
+    </script>
+</body>
+</html>

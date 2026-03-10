@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Elhandasiya</title>
+    <link rel="icon" type="image/png" href="img/Logo.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="css/main.css">
+    <style>
+        .recent-orders-section { margin-top: 30px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th { text-align: left; padding: 12px; border-bottom: 2px solid #eee; color: #666; font-size: 14px; white-space: nowrap; }
+        td { padding: 12px; border-bottom: 1px solid #eee; font-size: 14px; color: #333; }
+        .product-summary { color: #666; font-size: 13px; max-width: 200px; }
+        .view-all-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .view-all-link { background: #ff6b00; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; }
+        .status-dropdown { padding: 6px 10px; border-radius: 6px; border: 1px solid #ddd; font-weight: bold; cursor: pointer; outline: none; }
+    </style>
+</head>
+<body>
+
+<header class="main-header">
+    <div class="logo-area">
+        <div class="hamburger">&#9776;</div>
+        <img src="img/Logo.png" alt="Logo" class="logo-img">
+        <div class="logo-info">
+            <h2>Elhandasiya</h2>
+            <p>Admin Panel</p>
+        </div>
+    </div>
+    <div class="header-body">
+        <div class="welcome">
+            <h1>Welcome back, Admin</h1>
+            <p>Here's what's happening today</p>
+        </div>
+        <div class="user-info">
+            <strong>Admin User</strong>
+            <span>admin@eshop.com</span>
+        </div>
+    </div>
+</header>
+
+<div class="page-container">
+    <aside class="sidebar">
+        <div class="close-btn">&times;</div>
+        <nav class="menu">
+            <a href="index.html" class="item"><i data-lucide="home"></i>Home</a>
+            <a href="Dashboard.html" class="item active"><i data-lucide="layout-grid"></i>Dashboard</a>
+            <a href="product.html" class="item"><i data-lucide="package"></i>Products</a>
+            <a href="categories.html" class="item"><i data-lucide="folder"></i>Categories</a>
+            <a href="order.html" class="item"><i data-lucide="shopping-cart"></i>Orders</a>
+            <a href="brands.html" class="item"><i data-lucide="award"></i>Brands</a>
+            <a href="governorates.html" class="item"><i data-lucide="truck"></i>Governorates</a>
+            <a href="Home Page Management.html" class="item"><i data-lucide="layout-template"></i>Home Page Products</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h2>Dashboard Overview</h2>
+            <p>Real-time statistics for your store</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="cardss">
+                <div class="cardss-info"><span>Total Products</span><h3 id="totalProducts">0</h3></div>
+                <div class="icon-wrapper blue-box"><i data-lucide="package"></i></div>
+            </div>
+            <div class="cardss">
+                <div class="cardss-info"><span>Total Categories</span><h3 id="totalCategories">0</h3></div>
+                <div class="icon-wrapper green-box"><i data-lucide="folder"></i></div>
+            </div>
+            <div class="cardss">
+                <div class="cardss-info"><span>Total Orders</span><h3 id="totalOrders">0</h3></div>
+                <div class="icon-wrapper orange-box"><i data-lucide="shopping-cart"></i></div>
+            </div>
+        </div>
+
+        <div class="recent-orders-section">
+            <div class="view-all-header">
+                <h3>Recent Orders</h3>
+                <a href="order.html" class="view-all-link">Manage Orders</a>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer Name</th>
+                            <th>Phone</th>
+                            <th>Product Summary</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="latestOrdersTable">
+                        <tr><td colspan="7" style="text-align:center; padding: 20px;">Loading latest orders...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // 1. تعريف الثوابت
+    const DASHBOARD_URL = 'https://el-handasia.runasp.net/api/admin/dashboard';
+    const BASE_ORDERS_URL = 'https://el-handasia.runasp.net/api/admin/orders';
+    
+    const statusMap = [
+        { id: 0, name: "Pending" },
+        { id: 1, name: "Shipped" },
+        { id: 2, name: "Delivered" },
+        { id: 3, name: "Cancelled" },
+        { id: 4, name: "Returned" }
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const token = localStorage.getItem('userToken') || localStorage.getItem('token');
+        if (!token) { 
+            window.location.href = "login.html"; 
+        } else { 
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            loadData(); 
+        }
+        setupSidebar();
+    });
+
+    async function loadData() {
+        const token = localStorage.getItem('userToken') || localStorage.getItem('token');
+        const t = Date.now();
+        
+        try {
+            // جلب الأوردرات (آخر 5)
+            const ordersRes = await fetch(`${BASE_ORDERS_URL}?pageNumber=1&pageSize=5&t=${t}`, {
+                headers: { 'Authorization': `Bearer ${token}`, 'Cache-Control': 'no-cache' }
+            });
+            
+            if (ordersRes.ok) {
+                const oData = await ordersRes.json();
+                renderTable(oData.data || []);
+            }
+
+            // جلب الإحصائيات
+            const dashRes = await fetch(`${DASHBOARD_URL}?t=${t}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            
+            if (dashRes.ok) {
+                const d = await dashRes.json();
+                document.getElementById('totalProducts').innerText = d.totalProducts || 0;
+                document.getElementById('totalCategories').innerText = d.totalCategories || 0;
+                document.getElementById('totalOrders').innerText = d.totalOrders || 0;
+            }
+        } catch (e) { 
+            console.error("Dashboard Load Error:", e); 
+        }
+    }
+function renderTable(orders) {
+    const tbody = document.getElementById('latestOrdersTable');
+    if (!tbody) return;
+
+    const savedStatuses = JSON.parse(localStorage.getItem('admin_order_fixes') || "{}");
+
+    tbody.innerHTML = orders.map(order => {
+        // --- الجزء اللي بيحسب السعر زي صفحة الـ Orders بالظبط ---
+        const total = order.products ? order.products.reduce((sum, p) => sum + (p.price * p.quantity), 0) : 0;
+        
+        // جلب تفاصيل أول منتج للعرض (الكمية والسعر الفردي)
+        const firstProduct = (order.products && order.products.length > 0) ? order.products[0] : null;
+        const qty = firstProduct ? firstProduct.quantity : 0;
+        const unitPrice = firstProduct ? firstProduct.price : 0;
+
+        // تحديد الحالة
+        let currentStatusId;
+        if (savedStatuses[order.id] !== undefined) {
+            currentStatusId = savedStatuses[order.id];
+        } else {
+            currentStatusId = typeof order.status === 'number' 
+                ? order.status 
+                : (statusMap.find(s => s.name === order.status)?.id || 0);
+        }
+
+        return `
+            <tr>
+                <td>#${order.id}</td>
+                <td><strong>${order.customerName || 'N/A'}</strong></td>
+                <td>${order.phone || 'N/A'}</td>
+                <td>
+                    <div style="line-height: 1.4;">
+                        • ${order.productSummary || 'N/A'} <br>
+                        <small style="color: #666;">Qty: <strong>${qty}</strong> | Price: ${unitPrice}</small>
+                    </div>
+                </td>
+                <td><strong>${total.toFixed(2)} EGP</strong></td>
+                <td>
+                    <select class="status-dropdown" 
+                            style="${getDynamicStyle(currentStatusId)}"
+                            onchange="updateOrderStatus(${order.id}, this.value, event)">
+                        ${statusMap.map(s => `
+                            <option value="${s.id}" ${currentStatusId === s.id ? 'selected' : ''}>${s.name}</option>
+                        `).join('')}
+                    </select>
+                </td>
+                <td>${order.day || 'N/A'}</td>
+            </tr>`;
+    }).join('');
+
+    }
+
+    async function updateOrderStatus(orderId, statusValue, event) {
+        const token = localStorage.getItem('userToken') || localStorage.getItem('token');
+        const selectElement = event.target;
+        const numericStatus = parseInt(statusValue);
+        
+        selectElement.disabled = true;
+        try {
+            const response = await fetch(`${BASE_ORDERS_URL}/${orderId}/status`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ newStatus: numericStatus })
+            });
+
+            if (response.ok) {
+                let savedStatuses = JSON.parse(localStorage.getItem('admin_order_fixes') || "{}");
+                savedStatuses[orderId] = numericStatus;
+                localStorage.setItem('admin_order_fixes', JSON.stringify(savedStatuses));
+
+                selectElement.style = getDynamicStyle(numericStatus);
+                Swal.fire({ icon: 'success', title: 'Updated', timer: 1000, showConfirmButton: false });
+            } else {
+                throw new Error("Update failed");
+            }
+        } catch (e) {
+            Swal.fire({ icon: 'error', title: 'Error', text: 'Failed to update status' });
+            setTimeout(() => location.reload(), 2000);
+        } finally {
+            selectElement.disabled = false;
+        }
+    }
+
+    function getDynamicStyle(id) {
+        let base = "padding: 6px 10px; border-radius: 6px; border: 1px solid #ddd; font-weight: bold; cursor: pointer; outline: none;";
+        if (id == 2) return base + " background: #e8f5e9; color: #2e7d32; border-color: #c8e6c9;"; // Delivered
+        if (id == 3) return base + " background: #ffebee; color: #d32f2f; border-color: #ffcdd2;"; // Cancelled
+        if (id == 1) return base + " background: #e3f2fd; color: #1976d2; border-color: #bbdefb;"; // Shipped
+        if (id == 4) return base + " background: #fff3e0; color: #e65100; border-color: #ffe0b2;"; // Returned
+        return base + " background: #f5f5f5; color: #616161;"; // Pending / Others
+    }
+
+    function setupSidebar() {
+        const hamburger = document.querySelector('.hamburger');
+        const sidebar = document.querySelector('.sidebar');
+        const closeBtn = document.querySelector('.close-btn');
+
+        if (hamburger) hamburger.onclick = () => sidebar.classList.add('show');
+        if (closeBtn) closeBtn.onclick = () => sidebar.classList.remove('show');
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,598 @@
+  
+        /* أنماط شريط البحث التلقائي - أولاً */
+        .search-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            position: relative;
+            width: 100%;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            padding: 12px 50px 12px 20px;
+            border: 2px solid #FF6B00;
+            border-radius: 30px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: #fff;
+            color: #333;
+        }
+
+        .search-wrapper input:focus {
+            box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.2);
+            border-color: #FF6B00;
+        }
+
+        .search-icon-btn {
+            position: absolute;
+            right: 10px;
+            background: #FF6B00;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+
+        .search-icon-btn:hover {
+            background: #e65c00;
+            transform: scale(1.05);
+        }
+
+        /* Auto Complete Dropdown */
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            margin-top: 5px;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .autocomplete-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid #f5f5f5;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease;
+            color: #333;
+        }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-item:hover {
+            background: #f9f9f9;
+        }
+
+        .autocomplete-item.active {
+            background: #FF6B00;
+            color: white;
+        }
+
+        .autocomplete-item i {
+            margin-right: 10px;
+            color: #FF6B00;
+            width: 20px;
+            text-align: center;
+        }
+
+        .autocomplete-item.active i {
+            color: white;
+        }
+
+        /* Responsive للبحث */
+        @media (max-width: 768px) {
+    /* التأكد من أن الحاوية تسمح بتموضع الأيقونة داخلها */
+    .search-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 236%;
+        margin-left: -134px;
+
+        margin-top: 22px;
+    }
+   
+    .user-icons {
+        /* margin-left: 0; */
+        /* margin-top: 5px; */
+        gap: 5px;
+        margin-top: 9px;
+    }
+
+    .search-container {
+        max-width: 100%;
+        padding: 0 15px; /* زيادة الهامش الجانبي قليلاً */
+        width: 100%;
+        margin-top: 15px; /* مسافة أوضح من اللوجو */
+    }
+
+    .main-header-content {
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+ 
+        }
+        
+/* Responsive للبحث - النسخة المعدلة */
+@media (max-width: 768px) {
+    /* الحاوية الرئيسية للهيدر يجب أن تكون flex-column لترتيب العناصر فوق بعضها */
+    .main-header-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 10px;
+    }
+
+    .search-container {
+        width: 100%; /* تأخذ عرض الشاشة بالكامل */
+        max-width: 100%;
+        padding: 0;
+        margin-top: 10px; /* مسافة بسيطة تحت اللوجو */
+        order: 2; /* يضمن ظهورها تحت اللوجو إذا لزم الأمر */
+    }
+
+    .search-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%; /* العرض 100% بدون قيم مبالغ فيها */
+        margin-left: 0; /* إلغاء الهوامش السالبة */
+        margin-top: 0;
+    }
+
+    .search-wrapper input {
+        width: 100%;
+        height: 40px; /* توحيد الطول */
+        padding: 0 45px 0 20px; /* مساحة للأيقونة على اليمين */
+        font-size: 14px;
+        border-radius: 20px;
+        border: 1px solid #ddd;
+        box-sizing: border-box; /* للتأكد أن الـ padding لا يزيد العرض */
+    }
+
+    .search-icon-btn {
+        position: absolute;
+        right: 15px; 
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent; /* إزالة الخلفية البرتقالية في الموبايل لتبدو مثل الصورة */
+        color: #777;
+        width: 30px;
+        height: 30px;
+        z-index: 5;
+    }
+
+    .user-icons {
+        margin-top: 10px;
+        order: 1; /* اللوجو والأيقونات تظل فوق */
+    }
+}
+@media screen and (max-width: 768px) {
+    .icon-item {
+        padding: 0 8px;
+        margin-top: -31px;
+    }
+}
+@media screen and (max-width: 768px) {
+    .logo-container h2 {
+        font-size: 18px;
+        /* margin-top: -31px; */
+    }
+}
+
+        /* شريط تمرير للصور المصغرة فقط */
+        .thumbnails {
+            overflow-y: auto !important;
+            max-height: 500px !important;
+            scrollbar-width: thin !important;
+            scrollbar-color: #FF6B00 #f5f5f5 !important;
+        }
+        
+        /* تخصيص شريط التمرير (ويب كيت) */
+        .thumbnails::-webkit-scrollbar {
+            width: 6px !important;
+        }
+        
+        .thumbnails::-webkit-scrollbar-track {
+            background: #f5f5f5 !important;
+            border-radius: 3px !important;
+        }
+        
+        .thumbnails::-webkit-scrollbar-thumb {
+            background: #FF6B00 !important;
+            border-radius: 3px !important;
+        }
+        
+        .thumbnails::-webkit-scrollbar-thumb:hover {
+            background: #e65c00 !important;
+        }
+        
+        /* تأكد أن الصور المصغرة تبقى كما هي */
+        .thumbnails img {
+            flex-shrink: 0 !important;
+        }
+        
+        /* منع تأثير التمرير على الصفحة */
+        .thumbnails {
+            overscroll-behavior: contain !important;
+        }
+
+        .btn-order:hover {
+            background: linear-gradient(135deg, #27ae60, #219653) !important;
+            transform: translateY(-3px) !important;
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4) !important;
+            
+        }
+
+        .btn-order:active {
+            transform: translateY(-1px) !important;
+        }
+
+        /* Action buttons container */
+        .action-btns {
+            display: flex !important;
+            gap: 20px !important;
+            margin-top: 30px !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+        }
+
+        /* Responsive design for buttons */
+        @media (max-width: 768px) {
+            .action-btns {
+                display: flex !important;
+                flex-direction: row !important;
+                gap: 10px !important;
+                width: 100% !important;
+            }
+            
+            .btn-cart, .btn-order {
+                flex: 1 !important;
+                min-width: 0 !important;
+                padding: 12px 5px !important;
+                font-size: 14px !important;
+                text-align: center !important;
+            }
+            
+            .containers h1{
+                font-size:22px;
+                margin:0 0 6px;
+                font-weight:600;
+                margin-left: 15px;
+            }
+            
+            p.subtitle{
+                margin:0 0 28px;
+                color:#71717A;
+                font-size:13px;
+                margin-left: 15px;
+            }
+        }
+        
+        /* Add to Cart button styling for consistency */
+        .btn-cart {
+            background: linear-gradient(135deg, #FF6B00, #e65c00) !important;
+            color: white !important;
+            border: none !important;
+            padding: 14px 28px !important;
+            border-radius: 8px !important;
+            font-size: 16px !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+            min-width: 180px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 10px !important;
+            box-shadow: 0 4px 15px rgba(255, 107, 0, 0.3) !important;
+            letter-spacing: 0.5px !important;
+            margin-top: 118px;
+           
+        }
+
+        .btn-cart:hover {
+            background: linear-gradient(135deg, #e65c00, #cc5200) !important;
+            transform: translateY(-3px) !important;
+            box-shadow: 0 6px 20px rgba(255, 107, 0, 0.4) !important;
+        }
+
+        .btn-cart:active {
+            transform: translateY(-1px) !important;
+        }
+        
+        /* زر Add to Cart في صفحة التفاصيل */
+        .btn-cart {
+            background: #FF6B00 !important;
+            color: white !important;
+            border: none !important;
+            padding: 12px 24px !important;
+            border-radius: 4px !important;
+            font-size: 16px !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+            min-width: 160px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+        }
+        
+        .btn-cart:hover {
+            background: #e65c00 !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 5px 15px rgba(255, 107, 0, 0.3) !important;
+        }
+        
+        /* زر Order Now في صفحة التفاصيل */
+        .btn-order {
+            background: #2ecc71 !important;
+            color: white !important;
+            border: none !important;
+            padding: 12px 24px !important;
+            border-radius: 4px !important;
+            font-size: 16px !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+            min-width: 160px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            margin-top: 118px;
+
+
+        }
+        
+        .btn-order:hover {
+            background: #27ae60 !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3) !important;
+        }
+        
+        /* حاوية الأزرار */
+        .action-btns {
+            display: flex !important;
+            gap: 15px !important;
+            /* margin-top: 25px !important; */
+            flex-wrap: wrap !important;
+        }
+        
+        /* Search animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @media (max-width: 768px) {
+    /* استهداف الـ span الموجود داخل رابط الداشبورد فقط */
+    #admin-dash-link span {
+        display: none !important;
+    }
+
+    /* اختياري: توسيط الأيقونة بعد اختفاء الكلمة */
+    #admin-dash-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+}
+#admin-dash-link {
+    display: none !important;
+}
+/* button.btn.btn-order {
+    margin-top: -183px;
+} */
+ /* كود الـ CSS اللي بعتهولك في الرد اللي فات */
+ .whatsapp-float-container { position: fixed; bottom: 30px; right: 30px; z-index: 9999; display: flex; align-items: center; gap: 10px; }
+        .whatsapp-btn { width: 60px; height: 60px; background-color: #25d366; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); transition: all 0.3s ease; text-decoration: none; }
+        .whatsapp-btn:hover { transform: scale(1.1); background-color: #128c7e; }
+        .whatsapp-tooltip { background-color: #333; color: white; padding: 8px 15px; border-radius: 20px; font-size: 14px; opacity: 0; visibility: hidden; transition: opacity 0.3s ease; white-space: nowrap; direction: rtl; }
+        .whatsapp-float-container:hover .whatsapp-tooltip { opacity: 1; visibility: visible; }
+@media screen and (max-width: 768px) {
+    /* 1. الحاوية الرئيسية: تحويلها لـ Flex للسماح بإعادة الترتيب */
+    .main-header-content {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        padding: 10px 15px !important;
+        height: auto !important;
+        position: static !important;
+    }
+
+    /* 2. اللوجو: نلغي المرجن القديم ونعطيه الترتيب الأول (يسار) */
+    .logo-container {
+        display: flex !important;
+        align-items: center !important;
+        margin: 0 !important; /* إلغاء الـ 70px الموجودة في الكود الأصلي */
+        flex: 0 1 auto !important;
+        order: 1 !important; /* الترتيب الأول */
+        position: static !important;
+    }
+
+    .logo-image {
+        height: 30px !important;
+        width: auto !important;
+    }
+
+    .logo-container h2 {
+        font-size: 16px !important;
+       /* margin-left: -206px !important; */
+    }
+
+    /* 3. الأيقونات: نعطيها الترتيب الثاني لتظهر أقصى اليمين بجانب اللوجو */
+    .user-icons, 
+    #admin-dash-link, 
+    .main-header-content > a[onclick*="handleCartClick"] {
+        display: flex !important;
+        order: 2 !important; /* الترتيب الثاني */
+        margin: 0 !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        text-decoration: none !important;
+    }
+
+    /* تصحيح شكل الأيقونات الفردية */
+    .icon-item i {
+               margin-left: 283px;
+        font-size: 20px !important;
+        color: #333 !important;
+        /* margin-right: -61px; */
+        margin-top: -22px;
+    }
+
+    .icon-label {
+        display: none !important; /* إخفاء النص لتوفير مساحة */
+    }
+
+    /* 4. شريط البحث: نعطيه العرض الكامل والترتيب الثالث لينزل لأسفل */
+    .search-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        order: 3 !important; /* الترتيب الثالث (تحت اللوجو والأيقونات) */
+        margin-top: 15px !important;
+        position: static !important;
+        padding: 0 !important;
+        flex: 1 0 100% !important; /* إجبار العنصر على أخذ سطر كامل */
+    }
+
+    .search-wrapper {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    .search-wrapper input {
+        width: 100% !important;
+        height: 40px !important;
+        border-radius: 20px !important;
+        padding: 0 45px 0 15px !important;
+    }
+
+    /* 5. الشريط الأسود العلوي (Login/Contact) */
+    .top-bar {
+        display: flex !important;
+        justify-content: space-between !important;
+        padding: 0 10px !important;
+        height: auto !important;
+        min-height: 50px !important;
+    }
+    
+    .btn-login {
+        margin-left: 0 !important; /* إلغاء الـ 195px الموجودة في كود style.css */
+    }
+}
+@media screen and (max-width: 768px) {
+    /* 1. ضبط الحاوية الأم لتكون مرنة */
+    .main-header-content {
+        display: flex !important;
+        flex-direction: row !important; /* ترتيب أفقي للسطر الأول */
+        flex-wrap: wrap !important;     /* السماح للبحث بالنزول لسطر جديد */
+        justify-content: space-between !important;
+        align-items: center !important;
+        padding: 10px !important;
+    }
+
+    /* 2. تجميع الأيقونات (الحساب والسلة والداشبورد) في بلوك واحد */
+    /* بما أنهم عناصر مباشرة في الـ HTML، سنعطيهم ترتيباً واحداً */
+    .user-icons, 
+    #admin-dash-link, 
+    .main-header-content > a[onclick*="handleCartClick"] {
+        order: 2 !important; /* يخليهم يظهروا على اليمين */
+        margin: 0 !important;
+        position: static !important; /* إلغاء أي تموضع مطلق */
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    /* 3. إصلاح أيقونة المستخدم تحديداً */
+    .user-icons {
+        margin-left: auto !important; /* دفع الأيقونات لليمين */
+        gap: 15px !important; /* مسافة بين الأيقونات */
+    }
+
+    .icon-item {
+        margin: 0 !important; /* إلغاء المارجن اللي بيسبب التداخل */
+        padding: 0 5px !important;
+        position: static !important;
+    }
+
+    .icon-item i {
+        margin: 0 !important; /* إلغاء المارجن اللي ظاهر في الصورة (283px) */
+        font-size: 22px !important;
+    }
+
+    /* 4. إجبار شريط البحث على النزول لسطر لوحده تحت اللوجو والأيقونات */
+    .search-container {
+        order: 3 !important; 
+        flex: 0 0 100% !important; /* يشغل 100% من العرض */
+        margin-top: 15px !important;
+        position: static !important;
+    }
+
+    /* 5. اللوجو يفضل مكانه على الشمال */
+    .logo-container {
+        order: 1 !important;
+        margin: 0 !important;
+        flex: 0 1 auto !important;
+    }
+}
+@media screen and (max-width: 768px) {
+    /* 1. جعل رابط السلة هو المرجع للدائرة */
+    .main-header-content > a[onclick*="handleCartClick"] {
+        position: relative !important; /* ضروري جداً عشان الدائرة تترسم جواه */
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* 2. ضبط مكان الدائرة (الرقم) فوق الأيقونة */
+    .cart-badge {
+        position: absolute !important;
+        top: -8px !important;    /* تحريك للـ أعلى */
+        right: -5px !important;  /* تحريك لليـمين */
+        margin: 0 !important;
+        z-index: 10 !important;
+        /* التأكد من الحجم عشان الرقم ميبقاش مضغوط */
+        min-width: 18px !important;
+        height: 18px !important;
+        font-size: 11px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+}

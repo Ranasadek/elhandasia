@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Product - Elhandasiya</title>
+    <link rel="icon" type="image/png" href="img/Logo.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+<header class="main-header">
+    <div class="logo-area">
+        <div class="hamburger">&#9776;</div>
+        <img src="img/Logo.png" alt="Logo" class="logo-img">
+        <div class="logo-info">
+            <h2>Elhandasiya</h2>
+            <p>Admin Panel</p>
+        </div>
+    </div>
+    <div class="header-body">
+        <div class="welcome">
+            <h1>Welcome back, Admin</h1>
+            <p>Here's what's happening today</p>
+        </div>
+        <div class="user-info">
+            <strong>Admin User</strong>
+            <span>admin@eshop.com</span>
+        </div>
+    </div>
+</header>
+
+<div class="page-container">
+    <aside class="sidebar">
+        <div class="close-btn">&times;</div>
+        <nav class="menu">
+            <a href="index.html" class="item"><i data-lucide="home"></i>Home</a>
+            <a href="Dashboard.html" class="item"><i data-lucide="layout-grid"></i>Dashboard</a>
+            <a href="product.html" class="item active"><i data-lucide="package"></i>Products</a>
+            <a href="categories.html" class="item"><i data-lucide="folder"></i>Categories</a>
+            <a href="order.html" class="item "><i data-lucide="shopping-cart"></i>Orders</a>
+            <a href="brands.html" class="item"><i data-lucide="award"></i>Brands</a>
+            <a href="governorates.html" class="item "><i data-lucide="truck"></i>Governorates</a>
+            <a href="Home Page Management.html" class="item "><i data-lucide="layout-template"></i>Home Page Products</a>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <div class="page-header">
+            <div class="page-title-area" style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                <a href="product.html" class="back-link" style="color: #333; display: flex; align-items: center; text-decoration: none;">
+                    <i data-lucide="arrow-left" style="width: 20px; height: 20px; cursor: pointer;"></i>
+                </a>
+                <div class="title-text">
+                    <h2 style="margin: 0; font-size: 24px;">Add Product</h2>
+                    <p style="margin: 0; color: #888; font-size: 14px;">Create a new product</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-container">
+            <div id="addProductForm">
+                <p class="pppp">Product Information</p>
+                
+                <div class="form-group">
+                    <label>Product name</label>
+                    <input type="text" id="p-name" placeholder="Enter product name">
+                </div>
+
+                <div class="form-group">
+                    <label>Product Image</label>
+                    <input type="text" id="p-image-display" placeholder="Image name will appear here" readonly>
+                    <div style="margin-top: 8px;">
+                        <a href="javascript:void(0)" onclick="document.getElementById('file-upload').click()" style="color: #71717A; font-size: 13px; text-decoration: none; font-weight: 500;">
+                           <i data-lucide="upload" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 4px;"></i>
+                           Upload a product image (JPG, PNG, or WebP)
+                        </a>
+                    </div>
+                    <input type="file" id="file-upload" accept="image/jpeg, image/png, image/webp" style="display: none;" onchange="handleFileSelect(this)">
+                </div>
+
+                <div class="form-row-triple" style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>Price</label>
+                        <input type="number" id="p-price" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Discount Start</label>
+                        <input type="datetime-local" id="p-discount-start">
+                    </div>
+                    <div class="form-group">
+                        <label>Discount End</label>
+                        <input type="datetime-local" id="p-discount-end">
+                    </div>
+                    <div class="form-group">
+                        <label>Discount Price</label>
+                        <input type="number" id="p-discount-price" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="p-category">
+                        <option value="">Select Category</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Sub Category</label>
+                    <select id="p-sub-category">
+                        <option value="">Select Sub Category (Optional)</option>
+                    </select>
+                </div>
+                
+                <div id="specs-container" style="display: none; margin: 20px 0; padding: 15px; border: 1px solid #e5e7eb; border-radius: 8px; background-color: #f9fafb;">
+                    <h3 style="font-size: 14px; font-weight: bold; margin-bottom: 12px; color: #374151;">Product Specifications</h3>
+                    <div id="specs-list" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        </div>
+                </div>
+
+                <div class="form-row-double">
+                    <div class="form-group">
+                        <label>Product description</label>
+                        <input type="text" id="p-description" placeholder="Short description">
+                    </div>
+                    <div class="form-group">
+                        <label>Product Brand</label>
+                        <select id="p-brand">
+                            <option value="">Select Brand</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Additional Information</label>
+                    <input type="text" id="p-info" placeholder="Detailed technical info">
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="create-btn" id="saveBtn">Create Product</button>
+                    <button type="button" class="cancel-btn" id="cancelBtn">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const BASE_URL = 'https://el-handasia.runasp.net';
+    const TOKEN = (localStorage.getItem('userToken') || localStorage.getItem('token'))?.trim();
+    let selectedFile = null;
+
+    // 1. تحميل التصنيفات والبراندات عند فتح الصفحة
+    async function loadInitialData() {
+        try {
+            const [catRes, brandRes] = await Promise.all([
+                fetch(`${BASE_URL}/api/admin/categories`, { headers: { 'Authorization': `Bearer ${TOKEN}` } }),
+                fetch(`${BASE_URL}/api/Brands`, { headers: { 'Authorization': `Bearer ${TOKEN}` } })
+            ]);
+
+            if (catRes.ok) {
+                const categories = await catRes.json();
+                const catSelect = document.getElementById('p-category');
+                categories.forEach(c => {
+                    catSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+                });
+            }
+
+            if (brandRes.ok) {
+                const brands = await brandRes.json();
+                const brandSelect = document.getElementById('p-brand');
+                brands.forEach(b => {
+                    brandSelect.innerHTML += `<option value="${b.id}">${b.name}</option>`;
+                });
+            }
+        } catch (e) { console.error("Initial Load Error", e); }
+    }
+
+    // 2. معالجة تغيير القسم الرئيسي
+    async function handleCategoryChange(categoryId) {
+        const subSelect = document.getElementById('p-sub-category');
+        const specsList = document.getElementById('specs-list');
+        const specsContainer = document.getElementById('specs-container');
+
+        // تنظيف البيانات السابقة فوراً لمنع إرسال IDs خاطئة
+        specsList.innerHTML = ''; 
+        subSelect.innerHTML = '<option value="">Select Sub Category (Optional)</option>';
+
+        if (!categoryId) {
+            specsContainer.style.display = 'none';
+            return;
+        }
+
+        try {
+            const subRes = await fetch(`${BASE_URL}/api/SubCategories/by-category/${categoryId}`, {
+                headers: { 'Authorization': `Bearer ${TOKEN}` }
+            });
+            const subs = await subRes.json();
+            subs.forEach(s => {
+                subSelect.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+            });
+        } catch (e) { console.error("Error fetching subcategories", e); }
+
+        fetchSpecs(categoryId, null);
+    }
+
+    // 3. معالجة تغيير القسم الفرعي
+    async function handleSubCategoryChange(subId) {
+        const categoryId = document.getElementById('p-category').value;
+        if (!categoryId) return;
+        fetchSpecs(categoryId, subId || null);
+    }
+
+    // 4. جلب المواصفات وربطها بالـ IDs الصحيحة
+    async function fetchSpecs(catId, subId) {
+        const specsList = document.getElementById('specs-list');
+        const specsContainer = document.getElementById('specs-container');
+        
+        let url = `${BASE_URL}/api/admin/categories/${catId}/specifications`;
+        if (subId) url += `?subcategoryId=${subId}`;
+
+        try {
+            const res = await fetch(url, { headers: { 'Authorization': `Bearer ${TOKEN}` } });
+            const specs = await res.json();
+
+            // مسح القائمة القديمة تماماً من الـ DOM قبل إضافة الجديدة
+            specsList.innerHTML = ''; 
+            
+            if (specs && specs.length > 0) {
+                specsContainer.style.display = 'block';
+                specs.forEach(s => {
+                    const div = document.createElement('div');
+                    div.className = 'form-group spec-item'; // أضفنا class هنا للتحكم
+                    div.innerHTML = `
+                        <label style="font-size:12px; font-weight:600;">${s.specificationName}</label>
+                        <input type="text" 
+                               class="product-spec-input" 
+                               data-spec-id="${s.id}" 
+                               placeholder="Enter ${s.specificationName}">
+                    `;
+                    specsList.appendChild(div);
+                });
+            } else {
+                specsContainer.style.display = 'none';
+            }
+        } catch (e) { console.error("Error fetching specs", e); }
+    }
+
+    // 5. وظيفة إرسال المنتج الجديد للسيرفر
+    async function saveProduct() {
+        const name = document.getElementById('p-name').value.trim();
+        const price = document.getElementById('p-price').value;
+        const catId = document.getElementById('p-category').value;
+        const subId = document.getElementById('p-sub-category').value;
+        const brandId = document.getElementById('p-brand').value;
+
+        if (!name || !price || !catId || !selectedFile) {
+            Swal.fire('Warning', 'Please fill required fields: Name, Price, Category, and Image.', 'warning');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('Name', name);
+        formData.append('Price', parseFloat(price));
+        formData.append('CategoryId', parseInt(catId));
+        if (subId) formData.append('SubCategoryId', parseInt(subId));
+        formData.append('BrandId', parseInt(brandId));
+        formData.append('Description', document.getElementById('p-description').value);
+        formData.append('AdditionalInformation', document.getElementById('p-info').value);
+        formData.append('MainImage', selectedFile);
+
+        const dPrice = document.getElementById('p-discount-price').value;
+        if(dPrice) formData.append('DiscountPrice', parseFloat(dPrice));
+        
+        const dStart = document.getElementById('p-discount-start').value;
+        if(dStart) formData.append('DiscountStartDate', new Date(dStart).toISOString());
+        
+        const dEnd = document.getElementById('p-discount-end').value;
+        if(dEnd) formData.append('DiscountEndDate', new Date(dEnd).toISOString());
+
+        // --- التعديل هنا: نجمع فقط الـ inputs الموجودة حالياً في الـ DOM ---
+        const specInputs = document.querySelectorAll('.product-spec-input');
+        let specIndex = 0;
+        specInputs.forEach((input) => {
+            const val = input.value.trim();
+            const specId = input.dataset.specId;
+            
+            // نرسل المواصفة فقط إذا كانت مملوءة ولها ID
+            if (val && specId) {
+                formData.append(`Specifications[${specIndex}].CategorySpecificationId`, parseInt(specId));
+                formData.append(`Specifications[${specIndex}].Value`, val);
+                specIndex++;
+            }
+        });
+
+        try {
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+            const res = await fetch(`${BASE_URL}/api/admin/products`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${TOKEN}` },
+                body: formData
+            });
+
+            if (res.ok) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Product Added!',
+                    text: 'New product has been created successfully.'
+                }).then(() => window.location.href = 'product.html');
+            } else {
+                const err = await res.json();
+                let errorMsg = err.title || 'Failed to save product';
+                if (err.errors) {
+                    errorMsg = Object.values(err.errors).flat().join('<br>');
+                }
+                Swal.fire('Error', errorMsg, 'error');
+            }
+        } catch (e) { 
+            Swal.fire('Error', 'Connection Error. Please check your internet.', 'error'); 
+        } finally {
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Create Product';
+        }
+    }
+
+    function handleFileSelect(input) {
+        if (input.files && input.files[0]) {
+            selectedFile = input.files[0];
+            document.getElementById('p-image-display').value = selectedFile.name;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if(typeof lucide !== 'undefined') lucide.createIcons();
+        loadInitialData();
+
+        document.getElementById('p-category').onchange = (e) => handleCategoryChange(e.target.value);
+        document.getElementById('p-sub-category').onchange = (e) => handleSubCategoryChange(e.target.value);
+        document.getElementById('saveBtn').onclick = saveProduct;
+        document.getElementById('cancelBtn').onclick = () => window.location.href = 'product.html';
+
+        const sidebarHamburger = document.querySelector('.hamburger');
+        const sidebar = document.querySelector('.sidebar');
+        const sidebarCloseBtn = document.querySelector('.close-btn');
+
+        if (sidebarHamburger) sidebarHamburger.onclick = () => sidebar.classList.add('show');
+        if (sidebarCloseBtn) sidebarCloseBtn.onclick = () => sidebar.classList.remove('show');
+    });
+</script>
+
+</body>
+</html>
